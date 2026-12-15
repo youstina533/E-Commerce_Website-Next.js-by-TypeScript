@@ -1,6 +1,9 @@
 import { Product } from "../../types/productType";
+import { cacheLife } from "next/cache";
 
 export default async function getProductDetails( productId: string ): Promise<Product | null> {
+  "use cache";            // first line inside the function
+  cacheLife("hours");
   try {
     const res = await fetch(`https://ecommerce.routemisr.com/api/v1/products/${productId}`);
     const json: { data: Product } = await res.json();
