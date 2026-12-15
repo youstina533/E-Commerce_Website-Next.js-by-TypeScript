@@ -14,10 +14,12 @@ import {
   FaCreditCard,
 } from "react-icons/fa";
 
-const allCategories: Category[] | null= await getAllCategories();
 
+export default async function Footer() {
+  
+  const allCategories: Category[] | null= await getAllCategories();
 
-const columns = [
+  const columns = [
   {
     title: "Shop",
     links: ["All Products", "Categories", "Brands", "Electronics", "Men's Fashion", "Women's Fashion"],
@@ -38,12 +40,11 @@ const columns = [
     links: ["Privacy Policy", "Terms of Service", "Cookie Policy"],
     path:[`privacypolicy`,`/terms`,`/cookie`]
   },
-];
+ ];
 
-const socials = [FaFacebookF, FaTwitter, FaInstagram, FaYoutube];
-const payments = ["Visa", "Mastercard", "PayPal"];
+  const socials = [FaFacebookF, FaTwitter, FaInstagram, FaYoutube];
+  const payments = ["Visa", "Mastercard", "PayPal"];
 
-export default function Footer() {
   return (
     <footer className="bg-[#0f172a] text-slate-300 inset-s-0 inset-e-0">
       <div className="px-5 pt-14">
