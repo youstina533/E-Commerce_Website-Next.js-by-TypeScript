@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+.hero-slider { --swiper-pagination-bottom: 24px; }
+.hero-slider .swiper-pagination-bullet {
+  width: 12px; height: 12px; background: #fff; opacity: 0.5; transition: all 0.3s;
+}
+.hero-slider .swiper-pagination-bullet-active {
+  width: 40px; border-radius: 9999px; opacity: 1;
+}
