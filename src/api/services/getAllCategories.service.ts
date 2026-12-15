@@ -2,7 +2,7 @@ import { Category } from './../../types/productType';
 import { cacheLife } from "next/cache";
 
 export default async function getAllCategories(): Promise<Category[] |null>{
-    "use cache";            // first line inside the function
+    "use cache";            
     cacheLife("hours");
 
     try{
