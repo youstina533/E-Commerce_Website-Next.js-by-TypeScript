@@ -31,12 +31,9 @@ export default function BrandProductsTitleCards({brand}:{brand:Brand | null}) {
           <div className="size-20 sm:size-20.5 shrink-0 rounded-2xl bg-white/20 border border-white/20 p-2 shadow-lg flex items-center justify-center">
 
             <div className="relative w-full h-full bg-white flex items-center justify-center">
-              <Image
-                src={brand?.image}
-                alt="SONY"
-                fill
-                className="object-contain p-2"
-              />
+              {brand?.image && (
+                <Image src={brand.image} alt={brand.name} width={120} height={120} />
+              )}
             </div>
           </div>
           <div>
