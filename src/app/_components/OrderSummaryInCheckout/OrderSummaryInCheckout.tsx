@@ -87,7 +87,8 @@ export default function OrderSummary({shippingData, selectedPayment, cartId, pro
     );
   }
 
-  const shipping = cart.totalCartPrice > 500 ? 0 : 50;
+  // const shipping = cart.totalCartPrice > 500 ? 0 : 50;
+  const shipping = 0;
 
   return (
     <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
