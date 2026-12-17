@@ -17,9 +17,6 @@ export const RegisterSchema =zod.object({
 export type RegisterSchemaType = zod.infer<typeof RegisterSchema>
 
 
-
-
-
 export const LoginSchema =zod.object({
   email: zod.string().nonempty("Email is required"),
   password: zod.string().nonempty("Password is required").regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/,"At least 8 characters, 1 uppercase, 1 lowercase, 1 digit, and 1 special character"),
