@@ -1,3 +1,5 @@
+"use client";
+
 import {
   FiLock,
   FiShoppingBag,
@@ -5,17 +7,77 @@ import {
   FiShield,
 } from "react-icons/fi";
 
+import { useContext, useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {type ShippingAddressSchemaType} from "@/schemas/account.schema";
 import checkoutOnlinePayment from "../../../actions/onlinecheckout.action";
 import {CartProduct, Cart} from "../../../types/productType";
 import { BounceLoader } from "react-spinners";
 import checkoutCashPayment from "../../../actions/cashcheckout.action"
+import { toast } from "@/components/ui/toast";
+import { CartContext } from "../../../context/CartContext";
+
+function showError(message: string) {
+  toast.add({
+    type: "error",
+    description: message,
+    timeout: 4000,
+    data: {
+      className: "bg-red-700 text-white border-red-800 font-bold",
+      descriptionClassName: "text-white",
+    },
+  });
+}
 
 export default function OrderSummary({shippingData, selectedPayment, cartId, products, cart}:
   {shippingData:ShippingAddressSchemaType | null, selectedPayment:string, cartId:string, products:CartProduct[] | null, cart:Cart | null}) {
 
   const router = useRouter();
+  const { setnumberOfCartItems } = useContext(CartContext);
+  const [isPending, startTransition] = useTransition();   // true while the order request is running
+  const isPlacing = useRef(false);                          // blocks a second order (Enter key, double click)
+
+  // The Place Order button SUBMITS the shipping form (see the button below).
+  // Zod validates; only when valid does ShippingAddress call setshippingData(data),
+  // which lands here as a new `shippingData`, and THEN the order is placed.
+  useEffect(() => {
+    if (!shippingData || isPlacing.current) return;
+
+    const address = shippingData;
+    isPlacing.current = true;
+
+    startTransition(async () => {
+      try {
+        if (selectedPayment === "cash") {
+          const res = await checkoutCashPayment(cartId, address);
+
+          if (res?.status === "success") {
+            setnumberOfCartItems(0);              // the cart is empty after an order
+            router.push("/allorders");
+            return;                               // stay locked while navigating
+          }
+          showError(res?.message ?? "Could not place the order");
+        } else {
+          // pass the site address; "" would override the action's default and break Stripe's return url
+          const res = await checkoutOnlinePayment(cartId, window.location.origin, address);
+          console.log(res);
+
+          if (res?.status === "success" && res.session?.url) {
+            window.location.href = res.session.url;
+            return;
+          }
+          showError(res?.message ?? "Could not start the payment");
+        }
+      } catch (err) {
+        console.log(err);
+        showError("Something went wrong, please try again");
+      }
+
+      isPlacing.current = false;                  // failed: allow another try
+    });
+    // runs only when NEW shipping data arrives; payment method is read at that moment
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shippingData]);
 
   if (!cart || !products) {
     return (
@@ -23,28 +85,10 @@ export default function OrderSummary({shippingData, selectedPayment, cartId, pro
         <BounceLoader color="#31d83c" size={120} speedMultiplier={0.95} />
       </div>
     );
-}
+  }
 
   const shipping = cart.totalCartPrice > 500 ? 0 : 50;
 
-  async function checkoutFunction(){
-
-    if (selectedPayment === "cash") {
-      const res = await checkoutCashPayment(cartId,shippingData);
-      router.push("/allorders")
-    } 
-    else {
-
-     const res = await checkoutOnlinePayment(cartId,"",shippingData);
-     console.log(res);
-
-     if(res.status === "success"){
-        window.location.href = res.session.url;
-     }
-    }
-
-  }
-  
   return (
     <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
       
@@ -123,10 +167,11 @@ export default function OrderSummary({shippingData, selectedPayment, cartId, pro
 
         </div>
 
-        {/* Checkout Button */}
+        {/* Checkout Button: submits the shipping form by its id (no onClick) */}
         <button
           type="submit"
-          onClick={() => checkoutFunction()}
+          form="shipping-address-form"
+          disabled={isPending}
           className="w-full mt-5 bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-lg flex items-center justify-center gap-2 transition-colors shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
         >
           <FiLock />

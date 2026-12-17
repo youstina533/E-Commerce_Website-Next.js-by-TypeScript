@@ -20,14 +20,14 @@ export default function OrderSummary({totalCardPrice, cartId}:{totalCardPrice:nu
     100
   );
 
-  let shipping = 50;
+  const shipping = 0;
 
-  if(progress === 100){
-    shipping = 0;
-  }
-  else{
-    shipping = 50;
-  }
+  // if(progress === 100){
+  //   shipping = 0;
+  // }
+  // else{
+  //   shipping = 50;
+  // }
 
   const total = shipping + totalCardPrice
 

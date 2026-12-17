@@ -14,11 +14,15 @@ export default async function page(props :{params: Promise<{id:string}>}){
 
     return (
         <>
+         {brandProducts.length > 0 ?
+        <>
         <BrandProductsTitleCard brand={brandProducts[0].brand}/>
+        </> :<NoProductCard/>}
+
         {brandProducts.length > 0 ?
         <>
          <FeaturedProducts allProducts={brandProducts}/>
-        </> : <NoProductCard/>}
+        </> :<NoProductCard/>}
         </>
     )
 }

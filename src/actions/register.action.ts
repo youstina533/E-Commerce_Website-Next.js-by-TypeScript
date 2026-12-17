@@ -14,7 +14,7 @@ export async function RegisterSubmition (data:RegisterSchemaType){
     }
         //  return result // keda 8alt 34an keda hayrg3 feh return beta3 al function in client component wa hayzhr feh al console of browser fah keda ma7mt4 haga
     catch(err){
-     console.log(err);
-     return { ok: false, message: err }
+       console.error("Registration request failed:", err);
+       return { ok: false, message: "Unable to create your account. Please try again." }
     }
   }

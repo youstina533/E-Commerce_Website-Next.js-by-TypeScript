@@ -18,11 +18,13 @@ import {zodResolver} from "@hookform/resolvers/zod"
 import { RegisterSubmition } from "@/actions/register.action";
 import { toast } from "@/components/ui/toast"
 import {useRouter} from "next/navigation"
+import { useState } from "react";
 
 
 export default function RegisterForm() {
 
   const router = useRouter();
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
 
   const inputClass =
   "h-auto rounded-lg border-slate-200 px-3 py-2 text-base md:text-base shadow-none " +
@@ -39,9 +41,30 @@ export default function RegisterForm() {
     resolver: zodResolver(RegisterSchema)
   })
 
-  const {control, handleSubmit} = form;
+  const {control, handleSubmit, watch, formState: {isSubmitting}} = form;
+  const password = watch("password");
+
+  const passwordStrength = password.length === 0
+    ? null
+    : password.length >= 8 &&
+      /[a-z]/.test(password) &&
+      /[A-Z]/.test(password) &&
+      /\d/.test(password) &&
+      /[^A-Za-z0-9]/.test(password)
+      ? "Strong"
+      : password.length >= 8
+        ? "Medium"
+        : "Weak";
 
   async function RegisterUser(data:RegisterSchemaType){
+    if (!agreedToTerms) {
+      toast.add({
+        type: "error",
+        description: "Please agree to the Terms of Service and Privacy Policy.",
+        timeout: 5000,
+      });
+      return;
+    }
 
     const response = await RegisterSubmition(data);
       if(response.ok){
@@ -192,14 +215,24 @@ export default function RegisterForm() {
                       className={inputClass}
                     />
 
-                    <div className="flex items-center gap-2 mt-2">
-                      <div className="flex-1 h-1 bg-slate-200 rounded-full">
-                        <div className="w-1/4 h-full bg-yellow-400 rounded-full" />
+                    {passwordStrength && (
+                      <div className="flex items-center gap-2 mt-2">
+                        <div className="flex-1 h-1 bg-slate-200 rounded-full">
+                          <div
+                            className={`h-full rounded-full ${
+                              passwordStrength === "Strong"
+                                ? "w-full bg-emerald-500"
+                                : passwordStrength === "Medium"
+                                  ? "w-2/3 bg-yellow-400"
+                                  : "w-1/3 bg-red-400"
+                            }`}
+                          />
+                        </div>
+                        <span className="text-[10px] text-slate-500">
+                          {passwordStrength}
+                        </span>
                       </div>
-                      <span className="text-[10px] text-slate-500">
-                        Weak
-                      </span>
-                    </div>
+                    )}
 
                     <p className="text-[10px] text-slate-400 mt-1">
                       Must be at least 8 characters with numbers and symbols.
@@ -257,8 +290,8 @@ export default function RegisterForm() {
                       id="phone-input"
                       type="tel"
                       aria-invalid={fieldState.invalid}
-                      placeholder="+1 234 567 8900"
-                      autoComplete="off"
+                      placeholder="01012345678"
+                      autoComplete="tel"
                       className={inputClass}
                     />
                     {fieldState.invalid && (
@@ -275,6 +308,9 @@ export default function RegisterForm() {
             type="checkbox"
             id="terms"
             className="mt-0.5 accent-green-600"
+            checked={agreedToTerms}
+            onChange={(event) => setAgreedToTerms(event.target.checked)}
+            required
           />
 
           <label
@@ -286,7 +322,7 @@ export default function RegisterForm() {
               Terms of Service
             </Link>
             {" "}and{" "}
-            <Link href="/privacy" className="text-green-600 hover:underline">
+            <Link href="/privacypolicy" className="text-green-600 hover:underline">
               Privacy Policy
             </Link>
             *
@@ -295,10 +331,11 @@ export default function RegisterForm() {
 
         <button
           type="submit"
-          className="w-full flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white rounded-lg py-3 text-md font-bold transition duration-300"
+          disabled={isSubmitting}
+          className="w-full flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-70 text-white rounded-lg py-3 text-md font-bold transition duration-300"
         >
           <FaUserPlus />
-          Create My Account
+          {isSubmitting ? "Creating Account..." : "Create My Account"}
         </button>
 
       </form>
