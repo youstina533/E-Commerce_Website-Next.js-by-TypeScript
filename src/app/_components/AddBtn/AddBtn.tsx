@@ -5,10 +5,28 @@ import type { ReactNode } from "react";
 import { toast } from "@/components/ui/toast";
 import { CartContext } from "../../../context/CartContext"; 
 import {useContext} from "react"
+import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
+
 
 export default function AddBtn({classes, word, id}: {classes:string, word: ReactNode, id:string }) {
 
+  const { status } = useSession();
+  const router = useRouter();
   const {numberOfCartItems, setnumberOfCartItems} = useContext(CartContext);
+
+  async function handleClick() {
+  if (status !== "authenticated") {
+    toast.add({
+      type: "error",
+      description: "Please log in to add items to your cart",
+      timeout: 3000,
+      data: { className: "bg-red-700 text-white border-red-800 font-bold", descriptionClassName: "text-white" },
+    });
+    router.push("/login");
+    return;
+  }
+}
 
   async function AddProductToCart(){
     const response = await AddToCart(id);
@@ -39,13 +57,11 @@ export default function AddBtn({classes, word, id}: {classes:string, word: React
 
   return (
     <>
-      <button onClick={(e)=> {e.preventDefault(); AddProductToCart()}} aria-label="Add to cart" className={classes}>
+      <button onClick={(e)=> {e.preventDefault(); AddProductToCart(); handleClick()}} aria-label="Add to cart" className={classes}>
         {word}
       </button>
     </>
   )
 }
-
-
 
 
