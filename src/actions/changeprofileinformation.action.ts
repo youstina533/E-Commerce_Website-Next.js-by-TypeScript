@@ -7,6 +7,10 @@ export default async function UpdateProfileInformationSubmission (data:ProfileSc
 
     const accessToken = await getUserToken();
 
+    if (!accessToken) {
+        return { status: "error", message: "Please log in first" };   // was: throw new Error(...)
+    }
+
     try{
         const res = await fetch(`https://ecommerce.routemisr.com/api/v1/users/updateMe/`, {
         method: "PUT",

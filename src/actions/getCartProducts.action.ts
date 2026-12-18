@@ -6,9 +6,10 @@ export default async function getCartProducts(){
 
     const accessToken = await getUserToken();
 
-    if(!accessToken){
-        throw new Error("please Log in First")
+    if (!accessToken) {
+        return { status: "error", message: "Please log in first" };   // was: throw new Error(...)
     }
+
     const response = await fetch(`https://ecommerce.routemisr.com/api/v2/cart`,{
         method: "GET",
         headers:{

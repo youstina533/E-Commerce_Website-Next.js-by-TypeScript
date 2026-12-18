@@ -9,6 +9,7 @@ export default async function removeAllCartProducts(){
     if(!accessToken){
         throw new Error("please Log in First")
     }
+    
     const response = await fetch(`https://ecommerce.routemisr.com/api/v2/cart`,{
         method: "DELETE",
         headers:{
